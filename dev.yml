@@ -2,7 +2,7 @@ variables:
   workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
         
 
-pool: randhirproj1
+pool: terraform-project
 trigger: none
 stages:
 - template: template.yml
