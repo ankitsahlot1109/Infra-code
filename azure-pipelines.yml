@@ -1,0 +1,28 @@
+pool: 'randhirproj1'
+steps:
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+- task: TerraformTaskV4@4
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+    backendServiceArm: 'randhirapp'
+    backendAzureRmResourceGroupName: 'randhir-resource'
+    backendAzureRmStorageAccountName: 'randhirstorage'
+    backendAzureRmContainerName: 'randhircontainer'
+    backendAzureRmKey: 'terraform.tf'
+- task: TerraformTaskV4@4 
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+    environmentServiceNameAzureRM: 'randhirapp'
+
+- task: TerraformTaskV4@4
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+    environmentServiceNameAzureRM: 'randhirapp'

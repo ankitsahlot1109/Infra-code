@@ -1,0 +1,11 @@
+variables:
+  workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
+        
+
+pool: randhirproj1
+trigger: none
+stages:
+- template: template.yml
+  parameters:
+    environment: dev
+  

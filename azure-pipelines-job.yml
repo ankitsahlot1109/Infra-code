@@ -1,0 +1,61 @@
+pool: randhirproj1
+trigger: none
+jobs:
+- job: terraforminstaller
+  displayName: Terraform installer
+  pool: randhirproj1
+  steps:
+  - task: TerraformInstaller@1
+    inputs:
+      terraformVersion: 'latest'
+- job: terraforminitandplan
+  displayName: terraform init and plan
+  pool: randhirproj1
+  steps:
+  - task: TerraformTaskV4@4
+    inputs:
+      provider: 'azurerm'
+      command: 'init'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+      backendServiceArm: 'randhirapp'
+      backendAzureRmResourceGroupName: 'randhir-resource'
+      backendAzureRmStorageAccountName: 'randhirstorage'
+      backendAzureRmContainerName: 'randhircontainer'
+      backendAzureRmKey: 'terraform.tf'
+  - task: TerraformTaskV4@4
+    inputs:
+      provider: 'azurerm'
+      command: 'plan'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+      environmentServiceNameAzureRM: 'randhirapp'
+- job: Manualvalidationjob
+  displayName: manual validation job
+  dependsOn: terraforminitandplan
+  pool: server
+  steps:
+  - task: ManualValidation@1
+    inputs:
+      notifyUsers: 'randhir.kumar73@gmail.com'
+      allowApproversToApproveTheirOwnRuns: true
+- job: terraforminitandapply
+  displayName: Terraform Init and Apply
+  dependsOn: Manualvalidationjob
+  pool: randhirproj1
+  steps:
+  - task: TerraformTaskV4@4
+    inputs:
+      provider: 'azurerm'
+      command: 'init'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+      backendServiceArm: 'randhirapp'
+      backendAzureRmResourceGroupName: 'randhir-resource'
+      backendAzureRmStorageAccountName: 'randhirstorage'
+      backendAzureRmContainerName: 'randhircontainer'
+      backendAzureRmKey: 'terraform1.tf'
+  - task: TerraformTaskV4@4
+    inputs:
+      provider: 'azurerm'
+      command: 'apply'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+      environmentServiceNameAzureRM: 'randhirapp'
+

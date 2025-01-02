@@ -1,0 +1,89 @@
+parameters:
+  - name: environment
+    displayName: Environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - Prod
+variables:
+  workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
+        
+
+pool: randhirproj1
+trigger: none
+stages:
+- stage: Terraforminstaller
+  displayName: Terraform installer 
+  jobs:
+  - job: terraforminstaller
+    displayName: Terraform installer
+    pool: randhirproj1
+    steps:
+    - task: TerraformInstaller@1
+      inputs:
+        terraformVersion: 'latest'   
+    - task: cmdLine@2
+      inputs:
+        script: 'checkov -d . -o junitxml --output-file-path $(System.DefaultWorkingDirectory)/'
+        dir: '$(workdir)'
+    
+    - task: PublishTestResults@2
+      condition: Always() 
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultFiles: 'results_junitxml.xml'
+        searchFolder: '$(System.DefaultWorkingDirectory)'    
+
+    - task: TerraformTaskV4@4
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        workingDirectory: '$(workdir)'
+        backendServiceArm: 'Randhirconnection2'
+        backendAzureRmResourceGroupName: 'randhirresource'
+        backendAzureRmStorageAccountName: 'randhirstorage1'
+        backendAzureRmContainerName: 'randhircontainer'
+        backendAzureRmKey: 'terraform.tf'
+    - task: TerraformTaskV4@4
+      inputs:
+        provider: 'azurerm'
+        command: 'plan'
+        workingDirectory: '$(workdir)'
+        commandOptions: '--var-file=${{ parameters.environment }}.tfvars'
+        environmentServiceNameAzureRM: 'Randhirconnection2'
+- stage: terraformmanualvalidationapply
+  displayName: Terraform manual vaildation and apply
+  jobs:   
+  - job: Manualvalidationjob
+    displayName: manual validation job
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'master'))
+    timeoutInMinutes: 1
+    pool: server
+    steps:
+      - task: ManualValidation@1
+        inputs:
+          notifyUsers: 'randhir.kumar73@gmail.com'
+          allowApproversToApproveTheirOwnRuns: true   
+  - job: terraforminitplan
+    displayName: terraforminitplan
+    pool: randhirproj1
+    steps:            
+      - task: TerraformTaskV4@4
+        inputs:
+          provider: 'azurerm'
+          command: 'init'
+          workingDirectory: '$(workdir)'
+          backendServiceArm: 'randhirapp'
+          backendAzureRmResourceGroupName: 'randhir-resource'
+          backendAzureRmStorageAccountName: 'randhirstorage'
+          backendAzureRmContainerName: 'randhircontainer'
+          backendAzureRmKey: 'terraform1.tf'
+      - task: TerraformTaskV4@4
+        inputs:
+          provider: 'azurerm'
+          command: 'apply'
+          workingDirectory: '$(workdir)'
+          commandOptions: '--var-file=${{ parameters.environment }}.tfvars'
+          environmentServiceNameAzureRM: 'Randhirconnection2'
+
