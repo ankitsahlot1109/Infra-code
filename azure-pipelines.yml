@@ -1,4 +1,4 @@
-pool: 'randhirproj1'
+pool: 'terraform-project'
 steps:
 - task: TerraformInstaller@1
   inputs:
