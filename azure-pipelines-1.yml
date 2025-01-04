@@ -1,8 +1,15 @@
 variables:
   workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
-        
+parameters:
+  - name: environment
+    displayName: Environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - Prod        
 
-pool: terraform-project
+pool: default
 trigger: none
 stages:
 - stage: Terraforminstaller
@@ -49,7 +56,6 @@ stages:
           notifyUsers: 'Ankitkumarsahlot@gmail.com'
   - job: terraforminitplan
     displayName: terraforminitplan
-    pool: randhirproj1
     steps:            
       - task: TerraformTaskV4@4
         inputs:
