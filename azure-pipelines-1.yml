@@ -1,5 +1,5 @@
 variables:
-  workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
+  workdir: '$(System.DefaultWorkingDirectory)/Environment/PROD'
 parameters:
   - name: environment
     displayName: Environment
