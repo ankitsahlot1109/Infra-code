@@ -1,0 +1,70 @@
+variables:
+  workdir: '$(System.DefaultWorkingDirectory)/Environment/DEV'
+        
+
+pool: terraform-project
+trigger: none
+stages:
+- stage: Terraforminstaller
+  displayName: Terraform installer 
+  jobs:
+  - job: terraforminstaller
+    displayName: Terraform installer
+    steps:
+    - task: TerraformInstaller@1
+      inputs:
+        terraformVersion: 'latest'   
+    - task: tfsec@1
+      inputs:
+        version: 'v1.26.0'
+        dir: '$(workdir)'
+    - task: TerraformTaskV4@4
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        workingDirectory: '$(workdir)'
+        backendServiceArm: 'Pipeline Practice'
+        backendAzureRmResourceGroupName: 'rg-tdsgj'
+        backendAzureRmStorageAccountName: 'tdsgj'
+        backendAzureRmContainerName: 'tdsgj-c'
+        backendAzureRmKey: 'pipeline.terraform.tf'
+    - task: TerraformTaskV4@4
+      inputs:
+        provider: 'azurerm'
+        command: 'plan'
+        workingDirectory: '$(workdir)'
+        commandOptions: '--var-file=${{ parameters.environment }}.tfvars'
+        environmentServiceNameAzureRM: 'Pipeline Practice'
+- stage: terraformmanualvalidationapply
+  displayName: Terraform manual vaildation and apply
+  jobs:   
+  - job: Manualvalidationjob
+    displayName: manual validation job
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'master'))
+    timeoutInMinutes: 1
+    pool: server
+    steps:
+      - task: ManualValidation@1
+        inputs:
+          notifyUsers: 'Ankitkumarsahlot@gmail.com'
+  - job: terraforminitplan
+    displayName: terraforminitplan
+    pool: randhirproj1
+    steps:            
+      - task: TerraformTaskV4@4
+        inputs:
+          provider: 'azurerm'
+          command: 'init'
+          workingDirectory: '$(workdir)'
+          backendServiceArm: 'Pipeline Practice'
+          backendAzureRmResourceGroupName: 'rg-tdsgj'
+          backendAzureRmStorageAccountName: 'tdsgj'
+          backendAzureRmContainerName: 'tdsgj-c'
+          backendAzureRmKey: 'terraform1.tf'
+      - task: TerraformTaskV4@4
+        inputs:
+          provider: 'azurerm'
+          command: 'apply'
+          workingDirectory: '$(workdir)'
+          commandOptions: '--var-file=${{ parameters.environment }}.tfvars'
+          environmentServiceNameAzureRM: 'Pipeline Practice'
