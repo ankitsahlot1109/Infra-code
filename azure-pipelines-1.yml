@@ -57,6 +57,7 @@ stages:
           notifyUsers: 'Ankitkumarsahlot@gmail.com'
   - job: terraforminitplan
     displayName: terraforminitplan
+    dependsOn: ManualValidationjob
     steps:            
       - task: TerraformTaskV4@4
         inputs:
