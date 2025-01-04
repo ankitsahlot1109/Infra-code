@@ -9,7 +9,8 @@ parameters:
       - dev
       - Prod        
 
-pool: default
+pool: 
+  vmImage: ubuntu-latest
 trigger: none
 stages:
 - stage: Terraforminstaller
